@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica 1: Extracción de ADN - Genética I</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(229, 231, 235, 0.5); }
+        .step-active { border-left-color: #f43f5e; background-color: #fff1f2; }
+        .step-inactive { border-left-color: #e5e7eb; }
+        /* Chart Container Styles */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+    <!-- Chosen Palette: Bio-Lab Clean (White, Slate, Rose-500, Sky-500) -->
+    <!-- Application Structure Plan:
+         1. Header: Contextual info (Course, History).
+         2. Materials Grid: Interactive learning of reagent functions.
+         3. Protocol Stepper: Detailed guide with embedded timer.
+         4. Simulation Charts: Visualizing the 'Discussion' questions (Yield vs Variables).
+         5. Report Helper: Structured hints for the final assignment.
+         Rationale: Breaks down a linear PDF into task-oriented interactions (Prepare -> Do -> Analyze).
+    -->
+    <!-- Visualization & Content Choices:
+         - Chart.js Pie: Visualizes Cell Composition to show the extraction challenge.
+         - Chart.js Bar: Interactive "Hypothesis Simulator" to visualize the impact of variables (Temp, Salt) on Yield.
+         - Interactions: Click-to-reveal methodology for active learning.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">Genética I <span class="text-rose-500">| Práctica 1</span></h1>
+                <p class="text-xs text-slate-500">Grupo 5064 • Dr. Mixcoha & Dr. Cortés</p>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium text-slate-600">
+                <a href="#intro" class="hover:text-rose-500 transition">Introducción</a>
+                <a href="#materials" class="hover:text-rose-500 transition">Reactivos</a>
+                <a href="#protocol" class="hover:text-rose-500 transition">Protocolo</a>
+                <a href="#analysis" class="hover:text-rose-500 transition">Análisis</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-12">
+
+        <!-- SECTION 1: INTRODUCTION & HISTORY -->
+        <section id="intro" class="animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row">
+                <div class="p-8 md:w-2/3">
+                    <div class="inline-block px-3 py-1 bg-rose-100 text-rose-600 rounded-full text-xs font-bold mb-4">HISTORIA</div>
+                    <h2 class="text-3xl font-bold mb-4 text-slate-800">La Nucleína de Miescher</h2>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        En 1869, Friedrich Miescher aisló por primera vez una sustancia rica en fósforo del núcleo de los leucocitos, a la que llamó "nucleína". Hoy, repetiremos este hito histórico utilizando métodos caseros pero basados en los mismos principios bioquímicos: <strong>lisis, separación y precipitación</strong>.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-4 rounded-lg border-l-4 border-sky-500">
+                            <h3 class="font-bold text-slate-900 text-sm">Objetivo General</h3>
+                            <p class="text-xs text-slate-600 mt-1">Evidenciar sensorialmente la presencia de ácidos nucleicos en tejido vegetal.</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-lg border-l-4 border-rose-500">
+                            <h3 class="font-bold text-slate-900 text-sm">Concepto Clave</h3>
+                            <p class="text-xs text-slate-600 mt-1">La solubilidad diferencial del ADN en agua vs. alcohol frío.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-100 md:w-1/3 p-8 flex flex-col justify-center items-center text-center border-l border-slate-200">
+                    <div class="text-6xl mb-4">🍓</div>
+                    <p class="text-sm font-medium text-slate-500">Muestra Sugerida</p>
+                    <p class="text-lg font-bold text-slate-800">Fragaria sp (Fresa)</p>
+                    <p class="text-xs text-slate-400 mt-2">Octoploide (8 copias de genoma) = ¡Más ADN visible!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: MATERIALS & REAGENTS LAB BENCH -->
+        <section id="materials">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-900">Mesa de Reactivos</h2>
+                <p class="text-slate-500 text-sm">Haz clic en cada reactivo para entender su función bioquímica antes de empezar.</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <!-- Material Cards generated by JS -->
+                <div id="materials-grid" class="contents"></div>
+            </div>
+
+            <div id="material-detail" class="mt-6 bg-sky-50 border border-sky-100 p-6 rounded-xl hidden animate-fade-in">
+                <h3 id="mat-title" class="text-lg font-bold text-sky-900"></h3>
+                <p id="mat-desc" class="text-sky-800 mt-2 text-sm leading-relaxed"></p>
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTERACTIVE PROTOCOL -->
+        <section id="protocol" class="grid md:grid-cols-12 gap-8">
+            <div class="md:col-span-4 space-y-4">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4">Procedimiento</h2>
+                <p class="text-sm text-slate-500 mb-4">Sigue los pasos secuencialmente. Usa el temporizador integrado para la lisis.</p>
+                
+                <div id="step-nav" class="space-y-2">
+                    <!-- Nav items generated by JS -->
+                </div>
+
+                <!-- Timer Widget -->
+                <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg mt-8 text-center">
+                    <p class="text-xs uppercase tracking-widest text-slate-400 mb-2">Temporizador de Lisis</p>
+                    <div id="timer-display" class="text-5xl font-mono font-bold mb-4">05:00</div>
+                    <div class="flex justify-center gap-2">
+                        <button onclick="startTimer()" class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition">Iniciar</button>
+                        <button onclick="resetTimer()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-8">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm h-full relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-slate-100">
+                        <div id="progress-bar" class="h-full bg-rose-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    
+                    <div id="step-content" class="p-8 md:p-12 flex flex-col h-full justify-between">
+                        <!-- Step details injected by JS -->
+                        <div>
+                            <span id="step-number" class="text-6xl font-black text-slate-100 absolute top-6 right-6 select-none">01</span>
+                            <h3 id="step-title" class="text-2xl font-bold text-slate-800 mb-4">Preparar Solución</h3>
+                            <div id="step-desc" class="text-lg text-slate-600 space-y-4"></div>
+                        </div>
+                        
+                        <div id="step-tip" class="mt-8 bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
+                            <p class="text-amber-800 text-sm font-medium">💡 Tip: Evita generar espuma al mezclar.</p>
+                        </div>
+
+                        <div class="mt-8 flex justify-between">
+                            <button onclick="prevStep()" class="text-slate-500 hover:text-slate-800 font-medium">← Anterior</button>
+                            <button onclick="nextStep()" class="bg-slate-900 text-white px-6 py-2 rounded-lg hover:bg-slate-800 transition shadow-lg shadow-slate-200">Siguiente →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: ANALYSIS & SIMULATION -->
+        <section id="analysis" class="bg-slate-50 pt-8 border-t border-slate-200">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-900">Análisis de Resultados (Discusión)</h2>
+                <p class="text-slate-500">Utiliza estas simulaciones interactivas para responder las preguntas de discusión de tu reporte.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- CHART 1: Cell Composition -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-800 mb-2">¿Qué estamos extrayendo?</h3>
+                    <p class="text-sm text-slate-500 mb-4">Composición aproximada de la muestra. El reto es aislar la fracción azul oscura.</p>
+                    <div class="chart-container">
+                        <canvas id="compositionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- CHART 2: Interactive Efficiency Simulator -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Simulador de Rendimiento</h3>
+                            <p class="text-sm text-slate-500">¿Cómo afectan las variables a la extracción?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="yieldChart"></canvas>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 gap-2">
+                        <button onclick="updateSimulation('standard')" class="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 rounded transition border border-slate-200">
+                            Protocolo Estándar
+                        </button>
+                        <button onclick="updateSimulation('warm')" class="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-700 rounded transition border border-slate-200">
+                            Usar Alcohol Tibio
+                        </button>
+                        <button onclick="updateSimulation('nosalt')" class="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition border border-slate-200">
+                            Sin Sal
+                        </button>
+                        <button onclick="updateSimulation('detergent')" class="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-purple-100 text-slate-700 hover:text-purple-700 rounded transition border border-slate-200">
+                            Cambiar Detergente
+                        </button>
+                    </div>
+                    <p id="sim-explanation" class="mt-4 text-xs text-slate-500 italic border-t pt-2">
+                        Selecciona un escenario para ver el impacto teórico.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: REPORT HELPER -->
+        <section id="report" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">Ayuda para el Reporte</h2>
+            <div class="space-y-4">
+                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                    <button onclick="toggleAccordion('q1')" class="w-full px-6 py-4 text-left bg-slate-50 hover:bg-slate-100 flex justify-between items-center font-medium text-slate-700">
+                        <span>1. ¿Por qué el alcohol debe estar frío?</span>
+                        <span class="text-xl">+</span>
+                    </button>
+                    <div id="q1" class="hidden px-6 py-4 bg-white text-sm text-slate-600 border-t border-slate-200">
+                        <p><strong>Pista:</strong> Tiene que ver con la solubilidad y la actividad enzimática. El ADN es menos soluble en alcohol frío, lo que facilita su precipitación visible. Además, el frío inhibe las ADNasas que podrían degradar la muestra.</p>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                    <button onclick="toggleAccordion('q2')" class="w-full px-6 py-4 text-left bg-slate-50 hover:bg-slate-100 flex justify-between items-center font-medium text-slate-700">
+                        <span>2. ¿Función de la sal (NaCl)?</span>
+                        <span class="text-xl">+</span>
+                    </button>
+                    <div id="q2" class="hidden px-6 py-4 bg-white text-sm text-slate-600 border-t border-slate-200">
+                        <p><strong>Pista:</strong> Piensa en las cargas eléctricas. El grupo fosfato del ADN tiene carga negativa. Los iones de sodio (Na+) de la sal neutralizan estas cargas, permitiendo que las moléculas de ADN se acerquen y precipiten juntas.</p>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                    <button onclick="toggleAccordion('q3')" class="w-full px-6 py-4 text-left bg-slate-50 hover:bg-slate-100 flex justify-between items-center font-medium text-slate-700">
+                        <span>3. ¿Jugo de Piña (Proteasas)?</span>
+                        <span class="text-xl">+</span>
+                    </button>
+                    <div id="q3" class="hidden px-6 py-4 bg-white text-sm text-slate-600 border-t border-slate-200">
+                        <p><strong>Pista:</strong> El ADN en la célula no está "desnudo"; está enrollado alrededor de proteínas llamadas histonas. La bromelina (enzima de la piña) digiere estas proteínas para liberar las hebras de ADN.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="font-bold text-white mb-2">Genética I - Facultad de Ciencias UNAM</p>
+            <p class="text-sm">Aplicación de acompañamiento para Práctica 1 (Protocolo Casero).</p>
+            <p class="text-xs mt-4 opacity-50">Desarrollado para fines educativos. © 2026.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA & CONTENT ---
+        const materials = [
+            { id: 'alcohol', icon: '❄️', name: 'Etanol Frío', desc: 'Esencial para la precipitación. El ADN no es soluble en alcohol, y menos si está frío. Esto hace que se separe de la solución acuosa.' },
+            { id: 'detergent', icon: '🧼', name: 'Detergente', desc: 'Rompe (lisa) las membranas celulares y nucleares (formadas por lípidos), liberando el contenido celular.' },
+            { id: 'salt', icon: '🧂', name: 'Sal (NaCl)', desc: 'Los iones de Na+ neutralizan la carga negativa de los grupos fosfato del ADN, ayudando a que las hebras se unan.' },
+            { id: 'fruit', icon: '🍓', name: 'Fresa', desc: 'Fuente de ADN. Se prefieren las fresas por ser octoploides (tienen 8 copias de cada cromosoma), dando mucho rendimiento.' },
+            { id: 'pineapple', icon: '🍍', name: 'Jugo de Piña', desc: 'Contiene bromelina, una enzima proteasa que degrada las histonas (proteínas) asociadas al ADN, ayudando a purificarlo.' },
+            { id: 'filter', icon: '🏷️', name: 'Filtro', desc: 'Separa los restos celulares grandes (pared celular, tejidos no lisados) del líquido que contiene el ADN disuelto.' }
+        ];
+
+        const steps = [
+            { title: "Solución de Lisis", desc: "Disuelve 1 cda de sal en 100ml de agua. Añade 50ml de detergente. <br><strong>Clave:</strong> Mezcla suavemente para no hacer espuma.", tip: "La espuma atrapa el ADN y dificulta la recolección." },
+            { title: "Trituración", desc: "Macera o licúa 100g de fresa (o tu muestra) hasta hacer puré. <br><strong>Objetivo:</strong> Romper la pared celular mecánicamente.", tip: "Si usas mortero, sé paciente. Necesitamos una pasta fina." },
+            { title: "Lisis Química", desc: "Mezcla el puré con 200ml de tu solución de lisis. <br><strong>Acción:</strong> Deja reposar 5 min (idealmente en frío).", tip: "Usa el temporizador de abajo para controlar este paso." },
+            { title: "Filtración", desc: "Pasa la mezcla por una gasa o filtro de café hacia un vaso limpio. <br><strong>Resultado:</strong> Obtendrás un líquido viscoso y translúcido.", tip: "No aprietes demasiado el filtro o pasarán sólidos indeseados." },
+            { title: "Precipitación", desc: "Inclina el vaso y vierte LENTAMENTE el alcohol frío por la pared. <br><strong>¡NO MEZCLES!</strong> Queremos dos capas separadas.", tip: "El alcohol se quedará arriba. La magia ocurre en la interfase." },
+            { title: "Recolección", desc: "Observa la interfase. Verás fibras blancas subiendo (ADN). <br><strong>Acción:</strong> 'Pesca' el ADN con un palillo girándolo suavemente.", tip: "Si quieres conservarlo, guárdalo en un tubito con alcohol." }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentStep = 0;
+        let timerInterval;
+        let timeRemaining = 300; // 5 minutes
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMaterials();
+            renderStepNav();
+            updateStepView();
+            initCharts();
+        });
+
+        // --- MATERIALS LOGIC ---
+        function renderMaterials() {
+            const grid = document.getElementById('materials-grid');
+            grid.innerHTML = materials.map(m => `
+                <button onclick="showMaterial('${m.id}')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md hover:border-rose-300 transition flex flex-col items-center gap-2 group">
+                    <span class="text-3xl group-hover:scale-110 transition">${m.icon}</span>
+                    <span class="text-xs font-bold text-slate-700">${m.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function showMaterial(id) {
+            const mat = materials.find(m => m.id === id);
+            const detailBox = document.getElementById('material-detail');
+            document.getElementById('mat-title').textContent = `${mat.icon} ${mat.name}`;
+            document.getElementById('mat-desc').textContent = mat.desc;
+            detailBox.classList.remove('hidden');
+        }
+
+        // --- PROTOCOL STEPPER LOGIC ---
+        function renderStepNav() {
+            const nav = document.getElementById('step-nav');
+            nav.innerHTML = steps.map((s, i) => `
+                <button onclick="goToStep(${i})" id="nav-step-${i}" class="w-full text-left p-3 rounded-lg border-l-4 text-sm font-medium transition flex items-center justify-between">
+                    <span>${i + 1}. ${s.title}</span>
+                    ${i === currentStep ? '<span class="text-rose-500">●</span>' : ''}
+                </button>
+            `).join('');
+        }
+
+        function updateStepView() {
+            // Update Content
+            const step = steps[currentStep];
+            document.getElementById('step-number').textContent = `0${currentStep + 1}`;
+            document.getElementById('step-title').textContent = step.title;
+            document.getElementById('step-desc').innerHTML = step.desc;
+            document.getElementById('step-tip').innerHTML = `<p class="text-amber-800 text-sm font-medium">💡 Tip: ${step.tip}</p>`;
+            
+            // Update Progress Bar
+            const progress = ((currentStep + 1) / steps.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            // Update Nav Styling
+            steps.forEach((_, i) => {
+                const navItem = document.getElementById(`nav-step-${i}`);
+                if (i === currentStep) {
+                    navItem.className = "w-full text-left p-3 rounded-lg border-l-4 text-sm font-medium transition flex items-center justify-between step-active text-rose-700 border-rose-500";
+                } else {
+                    navItem.className = "w-full text-left p-3 rounded-lg border-l-4 text-sm font-medium transition flex items-center justify-between step-inactive text-slate-500 border-transparent hover:bg-slate-50";
+                }
+            });
+        }
+
+        function nextStep() {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                updateStepView();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateStepView();
+            }
+        }
+
+        function goToStep(index) {
+            currentStep = index;
+            updateStepView();
+        }
+
+        // --- TIMER LOGIC ---
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            if (timerInterval) return;
+            const display = document.getElementById('timer-display');
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                display.textContent = formatTime(timeRemaining);
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    display.textContent = "¡LISTO!";
+                    display.classList.add("text-rose-500");
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timeRemaining = 300;
+            const display = document.getElementById('timer-display');
+            display.textContent = "05:00";
+            display.classList.remove("text-rose-500");
+        }
+
+        // --- CHARTS LOGIC ---
+        let yieldChart;
+
+        function initCharts() {
+            // Chart 1: Composition
+            const ctx1 = document.getElementById('compositionChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Agua', 'Carbohidratos/Fibra', 'Proteínas/Otros', 'ADN'],
+                    datasets: [{
+                        data: [90, 7, 2.5, 0.5],
+                        backgroundColor: ['#e0f2fe', '#fecdd3', '#cbd5e1', '#f43f5e'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.raw}%` } }
+                    }
+                }
+            });
+
+            // Chart 2: Interactive Simulation
+            const ctx2 = document.getElementById('yieldChart').getContext('2d');
+            yieldChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Visibilidad del ADN', 'Pureza de la Muestra'],
+                    datasets: [{
+                        label: 'Resultado Esperado (Escala 0-100)',
+                        data: [95, 85],
+                        backgroundColor: ['#f43f5e', '#0ea5e9'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function updateSimulation(scenario) {
+            const explanation = document.getElementById('sim-explanation');
+            let data = [];
+            let text = "";
+
+            switch(scenario) {
+                case 'standard':
+                    data = [95, 85];
+                    text = "<strong>Protocolo Óptimo:</strong> El alcohol frío precipita eficientemente el ADN, y la sal neutraliza cargas. Alta visibilidad.";
+                    break;
+                case 'warm':
+                    data = [20, 40];
+                    text = "<strong>Alcohol Tibio:</strong> Error crítico. El ADN es parcialmente soluble en alcohol tibio, y las enzimas (ADNasas) pueden activarse y degradarlo. Poca o nula precipitación.";
+                    break;
+                case 'nosalt':
+                    data = [30, 80];
+                    text = "<strong>Sin Sal:</strong> Los grupos fosfato del ADN se repelen entre sí (cargas negativas). Sin Na+ que neutralice, las hebras no se agrupan bien. Dificil de 'pescar'.";
+                    break;
+                case 'detergent':
+                    data = [85, 70];
+                    text = "<strong>Cambio de Detergente:</strong> La pasta de dientes o champú también funcionan (contienen SDS o similares), pero pueden añadir colorantes o espesantes que ensucian la muestra.";
+                    break;
+            }
+
+            yieldChart.data.datasets[0].data = data;
+            yieldChart.update();
+            explanation.innerHTML = text;
+        }
+
+        // --- UTILS ---
+        function toggleAccordion(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                el.classList.add('animate-fade-in');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+    </script>
+</body>
+</html>
